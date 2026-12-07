@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrati - Academy</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/comune.js" defer></script>
+  <script src="js/registrazione.js" defer></script>
+</head>
+<body class="accesso">
+  <main>
+    <h1>Crea un account</h1>
+    <p class="sottotitolo">Bastano pochi dati per accedere ai tuoi corsi</p>
+
+    <form id="form-registrazione" method="post">
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" name="nome" autocomplete="given-name" maxlength="50" required>
+
+      <label for="cognome">Cognome</label>
+      <input type="text" id="cognome" name="cognome" autocomplete="family-name" maxlength="50" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" autocomplete="username" maxlength="100" required>
+
+      <label for="password">Password (almeno 8 caratteri)</label>
+      <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+
+      <button type="submit">Registrati</button>
+    </form>
+
+    <p id="messaggio" role="status"></p>
+
+    <p class="cambia-pagina">Hai già un account? <a href="index.html">Accedi</a></p>
+  </main>
+</body>
+</html>

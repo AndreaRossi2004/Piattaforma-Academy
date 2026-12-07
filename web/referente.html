@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalogo corsi - Academy</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/comune.js" defer></script>
+  <script src="js/referente.js" defer></script>
+</head>
+<body>
+  <main class="ampio">
+    <div class="intestazione">
+      <div>
+        <h1>Catalogo corsi</h1>
+        <p id="saluto"></p>
+      </div>
+      <button type="button" id="esci" class="secondario">Esci</button>
+    </div>
+
+    <nav class="menu">
+      <a href="referente.html" aria-current="page">Catalogo corsi</a>
+    </nav>
+
+    <div class="colonne">
+      <section id="sezione-form" class="scheda">
+        <h2 id="titolo-form">Nuovo corso</h2>
+
+        <form id="form-corso" method="post">
+          <label for="titolo">Titolo</label>
+          <input type="text" id="titolo" name="titolo" maxlength="150" required>
+
+          <label for="categoria">Categoria</label>
+          <select id="categoria" name="categoria" required>
+            <option value="">Scegli una categoria</option>
+          </select>
+
+          <label for="durataOre">Durata prevista (ore)</label>
+          <input type="number" id="durataOre" name="durataOre" min="1" max="1000" step="1" required>
+
+          <label for="descrizione">Descrizione</label>
+          <textarea id="descrizione" name="descrizione" rows="4" maxlength="2000"></textarea>
+
+          <label class="spunta"><input type="checkbox" id="obbligatorio" name="obbligatorio"> Obbligatorio</label>
+          <label class="spunta"><input type="checkbox" id="attivo" name="attivo" checked> Attivo (si può assegnare)</label>
+
+          <button type="submit" id="invia">Crea corso</button>
+          <button type="button" id="annulla" class="secondario" hidden>Annulla</button>
+        </form>
+      </section>
+
+      <section class="scheda">
+        <form id="form-filtri" class="filtri">
+          <div>
+            <label for="filtro-categoria">Categoria</label>
+            <select id="filtro-categoria" name="categoriaId">
+              <option value="">Tutte</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filtro-attivo">Stato</label>
+            <select id="filtro-attivo" name="attivo">
+              <option value="">Tutti</option>
+              <option value="true">Attivi</option>
+              <option value="false">Non attivi</option>
+            </select>
+          </div>
+        </form>
+
+        <p id="messaggio" role="status"></p>
+        <ul id="elenco"></ul>
+      </section>
+    </div>
+
+    <p id="esito" class="notifica" role="status"></p>
+  </main>
+</body>
+</html>

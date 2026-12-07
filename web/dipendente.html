@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I miei corsi - Academy</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/comune.js" defer></script>
+  <script src="js/dipendente.js" defer></script>
+</head>
+<body>
+  <main class="ampio">
+    <div class="intestazione">
+      <div>
+        <h1>I miei corsi</h1>
+        <p id="saluto"></p>
+      </div>
+      <button type="button" id="esci" class="secondario">Esci</button>
+    </div>
+
+    <section class="scheda">
+      <h2>Riepilogo</h2>
+      <ul id="riepilogo" class="riepilogo"></ul>
+    </section>
+
+    <section class="scheda">
+      <form id="form-filtri" class="filtri">
+        <div>
+          <label for="stato">Stato</label>
+          <select id="stato" name="stato">
+            <option value="">Tutti</option>
+            <option value="Assegnato">Assegnato</option>
+            <option value="Scaduto">Scaduto</option>
+            <option value="Completato">Completato</option>
+            <option value="Annullato">Annullato</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="categoriaId">Categoria</label>
+          <select id="categoriaId" name="categoriaId">
+            <option value="">Tutte</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="scadenzaEntro">Scadenza entro il</label>
+          <input type="date" id="scadenzaEntro" name="scadenzaEntro">
+        </div>
+
+        <button type="submit">Filtra</button>
+        <button type="button" id="mostra-tutto" class="secondario">Mostra tutto</button>
+      </form>
+    </section>
+
+    <p id="messaggio" role="status"></p>
+    <ul id="elenco" class="griglia"></ul>
+    <p id="esito" class="notifica" role="status"></p>
+  </main>
+</body>
+</html>

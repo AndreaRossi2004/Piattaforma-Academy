@@ -1,0 +1,236 @@
+@baseUrl = http://localhost:3000/api
+@email = marco.rinaldi@meccanicanord.example
+@password = Quercia58!
+@token = {{login.response.body.token}}
+@emailReferente = laura.ferrari@meccanicanord.example
+@passwordReferente = Bussola24!
+@tokenReferente = {{loginReferente.response.body.token}}
+@idCorso = {{nuovoCorso.response.body.id}}
+@idAssegnazione = {{nuovaAssegnazione.response.body.id}}
+
+### Registrazione
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Anna",
+  "cognome": "Gallo",
+  "email": "anna.gallo.{{$timestamp}}@meccanicanord.example",
+  "password": "Password123!"
+}
+
+### Login dipendente
+# @name login
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login con password sbagliata (401)
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{email}}",
+  "password": "sbagliata"
+}
+
+### Utente collegato
+GET {{baseUrl}}/utenti/me
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Utente collegato senza token (401)
+GET {{baseUrl}}/utenti/me
+Accept: application/json
+
+### Login referente
+# @name loginReferente
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{emailReferente}}",
+  "password": "{{passwordReferente}}"
+}
+
+### Elenco dipendenti (solo referenti)
+GET {{baseUrl}}/utenti/dipendenti
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elenco dipendenti da dipendente (403)
+GET {{baseUrl}}/utenti/dipendenti
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Categorie
+GET {{baseUrl}}/categorie
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Catalogo corsi (solo referenti)
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Catalogo corsi filtrato per categoria e stato
+GET {{baseUrl}}/corsi?categoriaId=1&attivo=true
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Catalogo corsi da dipendente (403)
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Dettaglio corso
+GET {{baseUrl}}/corsi/1
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Nuovo corso
+# @name nuovoCorso
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Ergonomia della postazione",
+  "descrizione": "Come regolare sedia, schermo e tastiera.",
+  "categoriaId": 1,
+  "durataOre": 2,
+  "obbligatorio": false,
+  "attivo": true
+}
+
+### Nuovo corso con durata zero (400)
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Corso sbagliato",
+  "categoriaId": 1,
+  "durataOre": 0,
+  "obbligatorio": false,
+  "attivo": true
+}
+
+### Modifica corso
+PUT {{baseUrl}}/corsi/{{idCorso}}
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Ergonomia della postazione di lavoro",
+  "descrizione": "Come regolare sedia, schermo e tastiera.",
+  "categoriaId": 1,
+  "durataOre": 3,
+  "obbligatorio": true,
+  "attivo": true
+}
+
+### Elenco assegnazioni del dipendente (solo le proprie)
+GET {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni del dipendente filtrate per stato e scadenza
+GET {{baseUrl}}/assegnazioni-corsi?stato=Assegnato&scadenzaEntro=2027-03-31
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Tutte le assegnazioni (referente) con filtri
+GET {{baseUrl}}/assegnazioni-corsi?stato=Scaduto&categoriaId=1&dipendenteId=3
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Assegnazione di un altro dipendente (404)
+GET {{baseUrl}}/assegnazioni-corsi/2
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Nuova assegnazione
+# @name nuovaAssegnazione
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": {{idCorso}},
+  "dipendenteId": 2,
+  "dataAssegnazione": "2026-12-01",
+  "dataScadenza": "2027-01-31"
+}
+
+### Assegnazione di un corso non attivo (409)
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": 9,
+  "dipendenteId": 2,
+  "dataAssegnazione": "2026-12-01",
+  "dataScadenza": "2027-01-31"
+}
+
+### Dettaglio assegnazione
+GET {{baseUrl}}/assegnazioni-corsi/{{idAssegnazione}}
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Modifica assegnazione
+PUT {{baseUrl}}/assegnazioni-corsi/{{idAssegnazione}}
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": {{idCorso}},
+  "dipendenteId": 2,
+  "dataAssegnazione": "2026-12-01",
+  "dataScadenza": "2027-02-28",
+  "stato": "Assegnato",
+  "dataCompletamento": null
+}
+
+### Completa assegnazione (dipendente)
+PUT {{baseUrl}}/assegnazioni-corsi/{{idAssegnazione}}/completa
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Annulla assegnazione (409 se già completata)
+PUT {{baseUrl}}/assegnazioni-corsi/{{idAssegnazione}}/annulla
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elimina corso con assegnazioni (409)
+DELETE {{baseUrl}}/corsi/{{idCorso}}
+Authorization: Bearer {{tokenReferente}}
+
+### Elimina assegnazione
+DELETE {{baseUrl}}/assegnazioni-corsi/{{idAssegnazione}}
+Authorization: Bearer {{tokenReferente}}
+
+### Disattiva corso
+PUT {{baseUrl}}/corsi/{{idCorso}}/disattiva
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elimina corso senza assegnazioni
+DELETE {{baseUrl}}/corsi/{{idCorso}}
+Authorization: Bearer {{tokenReferente}}
