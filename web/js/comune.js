@@ -24,6 +24,21 @@ function formattaOre(ore) {
   return `${ore} ore`;
 }
 
+function creaStato(testo, classe) {
+  const stato = creaElemento('span', testo);
+  stato.className = `stato ${classe}`;
+  return stato;
+}
+
+function creaMeta(categoria, ore, obbligatorio) {
+  const meta = creaElemento('p', `${categoria} · ${formattaOre(ore)}`);
+  meta.className = 'meta';
+  if (obbligatorio) {
+    meta.append(' · ', creaEtichetta('Obbligatorio', 'obbligatorio'));
+  }
+  return meta;
+}
+
 function creaEtichetta(testo, classe) {
   const etichetta = creaElemento('span', testo);
   etichetta.className = `etichetta ${classe}`;

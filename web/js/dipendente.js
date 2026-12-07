@@ -10,21 +10,29 @@ const classiStato = {
   'Annullato': 'annullato',
 };
 
+function testoStato(assegnazione) {
+  const scadenza = formattaData(assegnazione.dataScadenza);
+  if (assegnazione.stato === 'Assegnato') {
+    return `Entro il ${scadenza}`;
+  }
+  if (assegnazione.stato === 'Scaduto') {
+    return `Scaduto il ${scadenza}`;
+  }
+  if (assegnazione.stato === 'Completato') {
+    return `Completato il ${formattaData(assegnazione.dataCompletamento)}`;
+  }
+  return assegnazione.stato;
+}
+
 function mostraAssegnazione(assegnazione) {
   const corso = assegnazione.corso;
 
   const testa = document.createElement('div');
   testa.className = 'testa';
   testa.append(
-    creaElemento('h3', corso.titolo),
-    creaEtichetta(assegnazione.stato, classiStato[assegnazione.stato])
+    creaMeta(corso.categoria.nome, corso.durataOre, corso.obbligatorio),
+    creaStato(testoStato(assegnazione), classiStato[assegnazione.stato])
   );
-
-  const dettagliCorso = document.createElement('p');
-  dettagliCorso.append(creaEtichetta(corso.categoria.nome, 'categoria'), ` ${formattaOre(corso.durataOre)}`);
-  if (corso.obbligatorio) {
-    dettagliCorso.append(' · ', creaEtichetta('Obbligatorio', 'obbligatorio'));
-  }
 
   const date = creaElemento(
     'p',
@@ -33,13 +41,10 @@ function mostraAssegnazione(assegnazione) {
   date.className = 'nota';
 
   const riga = document.createElement('li');
-  riga.append(testa, dettagliCorso, date);
-
-  if (assegnazione.dataCompletamento) {
-    const completato = creaElemento('p', `Completato il ${formattaData(assegnazione.dataCompletamento)}`);
-    completato.className = 'nota';
-    riga.append(completato);
+  if (assegnazione.stato === 'Completato' || assegnazione.stato === 'Annullato') {
+    riga.className = 'spenta';
   }
+  riga.append(testa, creaElemento('h3', corso.titolo), date);
 
   const dettaglio = document.createElement('details');
   dettaglio.append(
@@ -68,9 +73,9 @@ function mostraRiepilogo(assegnazioni) {
   });
 
   const voci = [
-    ['Da completare', conteggi['Assegnato'], 'assegnato'],
-    ['Scaduti', conteggi['Scaduto'], 'scaduto'],
-    ['Completati', conteggi['Completato'], 'completato'],
+    ['da completare', conteggi['Assegnato'], 'assegnato'],
+    ['scaduti', conteggi['Scaduto'], 'scaduto'],
+    ['completati', conteggi['Completato'], 'completato'],
   ];
   voci.forEach(([testo, numero, classe]) => {
     const voce = document.createElement('li');

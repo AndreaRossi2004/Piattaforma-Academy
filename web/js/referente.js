@@ -9,20 +9,14 @@ const pulsanteAnnulla = document.querySelector('#annulla');
 let idInModifica = null;
 
 function mostraCorso(corso) {
-  let statoCorso = creaEtichetta('Non attivo', 'annullato');
+  let statoCorso = creaStato('Non attivo', 'annullato');
   if (corso.attivo) {
-    statoCorso = creaEtichetta('Attivo', 'completato');
+    statoCorso = creaStato('Attivo', 'completato');
   }
 
   const testa = document.createElement('div');
   testa.className = 'testa';
-  testa.append(creaElemento('h3', corso.titolo), statoCorso);
-
-  const dettagli = document.createElement('p');
-  dettagli.append(creaEtichetta(corso.categoria.nome, 'categoria'), ` ${formattaOre(corso.durataOre)}`);
-  if (corso.obbligatorio) {
-    dettagli.append(' · ', creaEtichetta('Obbligatorio', 'obbligatorio'));
-  }
+  testa.append(creaMeta(corso.categoria.nome, corso.durataOre, corso.obbligatorio), statoCorso);
 
   const descrizione = creaElemento('p', corso.descrizione || 'Nessuna descrizione');
   descrizione.className = 'nota';
@@ -36,7 +30,7 @@ function mostraCorso(corso) {
   azioni.append(creaPulsante('Elimina', 'pericolo', () => eliminaCorso(corso)));
 
   const riga = document.createElement('li');
-  riga.append(testa, dettagli, descrizione, azioni);
+  riga.append(testa, creaElemento('h3', corso.titolo), descrizione, azioni);
   elenco.append(riga);
 }
 
