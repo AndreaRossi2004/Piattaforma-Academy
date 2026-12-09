@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistiche - Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/comune.js" defer></script>
+  <script src="js/statistiche.js" defer></script>
+</head>
+<body>
+  <main class="ampio">
+    <div class="intestazione">
+      <div>
+        <h1>Statistiche</h1>
+        <p id="saluto"></p>
+      </div>
+      <button type="button" id="esci" class="secondario">Esci</button>
+    </div>
+
+    <nav class="menu">
+      <a href="corsi.html">Catalogo corsi</a>
+      <a href="assegnazioni.html">Assegnazioni</a>
+      <a href="statistiche.html" aria-current="page">Statistiche</a>
+    </nav>
+
+    <section class="scheda">
+      <form id="form-filtri" class="filtri">
+        <div>
+          <label for="filtro-mese">Mese</label>
+          <input type="month" id="filtro-mese" name="mese">
+        </div>
+
+        <div>
+          <label for="filtro-categoria">Categoria</label>
+          <select id="filtro-categoria" name="categoriaId">
+            <option value="">Tutte</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filtro-dipendente">Dipendente</label>
+          <select id="filtro-dipendente" name="dipendenteId">
+            <option value="">Tutti</option>
+          </select>
+        </div>
+      </form>
+
+      <p class="nota">Il mese è quello di assegnazione. Le assegnazioni annullate non sono contate.</p>
+
+      <ul id="totali" class="riepilogo"></ul>
+
+      <p id="messaggio" role="status"></p>
+
+      <div class="contenitore-tabella">
+        <table id="tabella" hidden>
+          <thead>
+            <tr>
+              <th>Mese</th>
+              <th>Categoria</th>
+              <th>Assegnati</th>
+              <th>Completati</th>
+              <th>Completamento</th>
+            </tr>
+          </thead>
+          <tbody id="righe"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p id="esito" class="notifica" role="status"></p>
+  </main>
+</body>
+</html>

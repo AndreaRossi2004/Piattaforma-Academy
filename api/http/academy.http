@@ -6,7 +6,7 @@
 @passwordReferente = Bussola24!
 @tokenReferente = {{loginReferente.response.body.token}}
 @idCorso = {{nuovoCorso.response.body.id}}
-@idAssegnazione = {{nuovaAssegnazione.response.body.id}}
+@idAssegnazione = {{nuovaAssegnazione.response.body.$[0].id}}
 
 ### Registrazione
 POST {{baseUrl}}/utenti/register
@@ -161,7 +161,7 @@ GET {{baseUrl}}/assegnazioni-corsi/2
 Authorization: Bearer {{token}}
 Accept: application/json
 
-### Nuova assegnazione
+### Nuova assegnazione (risponde con l'elenco delle assegnazioni create)
 # @name nuovaAssegnazione
 POST {{baseUrl}}/assegnazioni-corsi
 Authorization: Bearer {{tokenReferente}}
@@ -170,7 +170,33 @@ Accept: application/json
 
 {
   "corsoId": {{idCorso}},
-  "dipendenteId": 2,
+  "dipendentiId": [2],
+  "dataAssegnazione": "2026-12-01",
+  "dataScadenza": "2027-01-31"
+}
+
+### Assegnazione dello stesso corso a più dipendenti
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": {{idCorso}},
+  "dipendentiId": [3, 4],
+  "dataAssegnazione": "2026-12-01",
+  "dataScadenza": "2027-01-31"
+}
+
+### Assegnazione con un utente che non è un dipendente (400, non viene creata nessuna assegnazione)
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": {{idCorso}},
+  "dipendentiId": [5, 1],
   "dataAssegnazione": "2026-12-01",
   "dataScadenza": "2027-01-31"
 }
@@ -183,7 +209,7 @@ Accept: application/json
 
 {
   "corsoId": 9,
-  "dipendenteId": 2,
+  "dipendentiId": [2],
   "dataAssegnazione": "2026-12-01",
   "dataScadenza": "2027-01-31"
 }
@@ -234,3 +260,23 @@ Accept: application/json
 ### Elimina corso senza assegnazioni
 DELETE {{baseUrl}}/corsi/{{idCorso}}
 Authorization: Bearer {{tokenReferente}}
+
+### Statistiche per mese e categoria (solo referenti)
+GET {{baseUrl}}/statistiche/academy
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Statistiche con filtri: mese, categoria, dipendente
+GET {{baseUrl}}/statistiche/academy?mese=2026-07&categoriaId=1
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Statistiche con mese non valido (400)
+GET {{baseUrl}}/statistiche/academy?mese=2026-13
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Statistiche richieste da un dipendente (403)
+GET {{baseUrl}}/statistiche/academy
+Authorization: Bearer {{token}}
+Accept: application/json

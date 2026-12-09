@@ -12,23 +12,31 @@
   <script src="js/login.js" defer></script>
 </head>
 <body class="accesso">
-  <main>
-    <h1>Accedi</h1>
-    <p class="sottotitolo">Inserisci email e password per continuare</p>
+  <div class="riquadro">
+    <aside class="marchio">
+      <p class="logo">Login</p>
+      <p class="motto">I corsi della tua azienda, <em>in un posto solo</em></p>
+      <p class="piede">Percorsi formativi interni</p>
+    </aside>
 
-    <form id="form-login" method="post">
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" autocomplete="username" required>
+    <main>
+      <h1>Accedi</h1>
+      <p class="sottotitolo">Inserisci email e password per continuare</p>
 
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <form id="form-login" method="post">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="username" required>
 
-      <button type="submit">Accedi</button>
-    </form>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
 
-    <p id="messaggio" role="status"></p>
+        <button type="submit">Accedi</button>
+      </form>
 
-    <p class="cambia-pagina">Non hai un account? <a href="registrazione.html">Registrati</a></p>
-  </main>
+      <p id="messaggio" role="status"></p>
+
+      <p class="cambia-pagina">Non hai un account? <a href="registrazione.html">Registrati</a></p>
+    </main>
+  </div>
 </body>
 </html>

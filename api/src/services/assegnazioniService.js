@@ -96,11 +96,24 @@ export async function dettaglio(id, utente) {
   return mappaAssegnazione(await trovaSeVisibile(id, utente));
 }
 
-export async function crea({ corsoId, dipendenteId, dataAssegnazione, dataScadenza }) {
+export async function crea({ corsoId, dipendentiId, dataAssegnazione, dataScadenza }) {
   validaDate(dataAssegnazione, dataScadenza);
-  await validaCorsoEDipendente(corsoId, dipendenteId, null);
-  const id = await assegnazioniRepository.inserisci({ corsoId, dipendenteId, dataAssegnazione, dataScadenza });
-  return trovaMappata(id);
+  if (!Array.isArray(dipendentiId) || dipendentiId.length === 0) {
+    throw new ErroreHttp(400, "L'assegnazione deve essere associata ad almeno un dipendente");
+  }
+  if (new Set(dipendentiId).size !== dipendentiId.length) {
+    throw new ErroreHttp(400, 'Lo stesso dipendente è indicato più volte');
+  }
+  for (const dipendenteId of dipendentiId) {
+    await validaCorsoEDipendente(corsoId, dipendenteId, null);
+  }
+
+  const ids = await assegnazioniRepository.inserisci({ corsoId, dipendentiId, dataAssegnazione, dataScadenza });
+  const assegnazioni = [];
+  for (const id of ids) {
+    assegnazioni.push(await trovaMappata(id));
+  }
+  return assegnazioni;
 }
 
 export async function modifica(id, dati, utente) {

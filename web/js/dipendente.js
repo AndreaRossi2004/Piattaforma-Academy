@@ -183,7 +183,7 @@ async function caricaPagina() {
       return;
     }
     if (profilo.corpo.ruolo === 'Referente') {
-      location.href = 'referente.html';
+      location.href = 'corsi.html';
       return;
     }
     saluto.textContent = `Ciao, ${profilo.corpo.nome} ${profilo.corpo.cognome}`;

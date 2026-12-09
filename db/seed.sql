@@ -1,40 +1,10 @@
--- =====================================================================
--- Academy aziendale: dati di test
--- Da eseguire dopo schema.sql:
---   psql -U utente_app -d academy -f db/seed.sql
---
--- Azienda fittizia "Meccanica Nord" (dominio riservato .example).
--- Ogni utente ha la sua password: l'elenco completo è in db/account-di-prova.md.
--- Nel database ci sono solo gli hash bcrypt (costo 12, generati con bcryptjs).
---
--- Utenti:
---   Referente:  laura.ferrari@meccanicanord.example (l'unica)
---   Dipendenti: marco.rinaldi, giulia.marino, luca.barbieri, elena.colombo,
---               andrea.gentile, paolo.serra (@meccanicanord.example)
---               sara.vitale, assunta a novembre 2026
---               irene.caruso, senza corsi assegnati (caso "elenco vuoto")
---
--- 13 corsi in 5 categorie:
---   - "Gestione del tempo" non è attivo ma ha assegnazioni: si può solo
---     disattivare, non eliminare
---   - "Lotus Notes base" (non attivo) e "Tedesco A1" (attivo) non hanno
---     assegnazioni: si possono eliminare
---
--- 44 assegnazioni da luglio a dicembre 2026, in tutti gli stati.
--- Lo stato "Scaduto" non si salva: lo sono le assegnazioni "Assegnato" con la
--- scadenza già passata (rispetto al 7 dicembre 2026, quando è stato scritto
--- il seed, sono 7). Casi limite: completamento nello stesso giorno
--- dell'assegnazione e nello stesso giorno della scadenza.
--- =====================================================================
+-- Dati di test: azienda fittizia "Meccanica Nord". Da eseguire dopo schema.sql.
+-- Le password degli account sono in db/account-di-prova.md.
 
 BEGIN;
 
--- Svuota le tabelle e riparte con gli id da 1, così lo script si può rieseguire.
 TRUNCATE assegnazioni_corso, corsi, categorie_corso, utenti RESTART IDENTITY CASCADE;
 
--- ---------------------------------------------------------------------
--- Utenti
--- ---------------------------------------------------------------------
 INSERT INTO utenti (nome, cognome, email, password_hash, ruolo, data_creazione) VALUES
   ('Laura',  'Ferrari',  'laura.ferrari@meccanicanord.example',  '$2a$12$VGjONkrcEmHEt1s.t6k2/eazF4VgRgX25/Gj9SXa/g0tIDiv4URZa', 'Referente',  '2022-03-01 09:00'),
   ('Marco',  'Rinaldi',  'marco.rinaldi@meccanicanord.example',  '$2a$12$gHkBWDgxCMC.bOyImBVgquDzUycvBYIDHstKnpxj/e6Mx/Wx8Vsxe', 'Dipendente', '2022-09-12 09:00'),
@@ -46,9 +16,6 @@ INSERT INTO utenti (nome, cognome, email, password_hash, ruolo, data_creazione) 
   ('Paolo',  'Serra',    'paolo.serra@meccanicanord.example',    '$2a$12$.WDF4brzknA.3wiUYDr2bO.nJBb729tbpAcDPmr6rdk3b/T7M/jsu', 'Dipendente', '2024-09-02 09:00'),
   ('Irene',  'Caruso',   'irene.caruso@meccanicanord.example',   '$2a$12$XZKE6eiviOPOYO1qWPlE3uI2HMZLWyZvQz.YsyjlmYNMzQca8W4IK', 'Dipendente', '2026-12-01 09:00');
 
--- ---------------------------------------------------------------------
--- Categorie
--- ---------------------------------------------------------------------
 INSERT INTO categorie_corso (nome) VALUES
   ('Sicurezza'),
   ('Informatica'),
@@ -56,12 +23,7 @@ INSERT INTO categorie_corso (nome) VALUES
   ('Lingue'),
   ('Compliance');
 
--- ---------------------------------------------------------------------
--- Corsi
--- L'id della categoria si ricava dal nome, così il seed non dipende dai
--- valori generati dalle colonne IDENTITY.
--- ORDER BY fissa gli id: per categoria e poi per titolo.
--- ---------------------------------------------------------------------
+-- Gli id si ricavano dai nomi (categoria, email, titolo), così il seed non dipende dagli id generati.
 INSERT INTO corsi (titolo, descrizione, categoria_id, durata_ore, obbligatorio, attivo)
 SELECT v.titolo, v.descrizione, c.categoria_id, v.durata_ore, v.obbligatorio, v.attivo
 FROM (VALUES
@@ -82,12 +44,6 @@ FROM (VALUES
 JOIN categorie_corso c ON c.nome = v.categoria
 ORDER BY c.categoria_id, v.titolo;
 
--- ---------------------------------------------------------------------
--- Assegnazioni
--- Gli id di dipendente e corso si ricavano da email e titolo.
--- ORDER BY inserisce le assegnazioni in ordine di data: gli id seguono
--- l'ordine in cui sono state fatte.
--- ---------------------------------------------------------------------
 INSERT INTO assegnazioni_corso
   (dipendente_id, corso_id, data_assegnazione, data_scadenza, stato, data_completamento)
 SELECT u.utente_id,

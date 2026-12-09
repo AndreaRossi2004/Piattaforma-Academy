@@ -41,14 +41,15 @@ export async function trovaPerId(id) {
   return rows[0];
 }
 
-export async function inserisci({ corsoId, dipendenteId, dataAssegnazione, dataScadenza }) {
+// unnest trasforma l'array in una riga per dipendente: un solo INSERT, quindi o si creano tutte o nessuna
+export async function inserisci({ corsoId, dipendentiId, dataAssegnazione, dataScadenza }) {
   const { rows } = await pool.query(
     `INSERT INTO assegnazioni_corso (corso_id, dipendente_id, data_assegnazione, data_scadenza)
-     VALUES ($1, $2, $3, $4)
+     SELECT $1, unnest($2::int[]), $3, $4
      RETURNING assegnazione_id`,
-    [corsoId, dipendenteId, dataAssegnazione, dataScadenza]
+    [corsoId, dipendentiId, dataAssegnazione, dataScadenza]
   );
-  return rows[0].assegnazione_id;
+  return rows.map((riga) => riga.assegnazione_id);
 }
 
 export async function aggiorna(id, { corsoId, dipendenteId, dataAssegnazione, dataScadenza, stato, dataCompletamento }) {

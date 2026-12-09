@@ -24,7 +24,7 @@ form.addEventListener('submit', async (evento) => {
     sessionStorage.setItem('token', risposta.corpo.token);
 
     if (risposta.corpo.utente.ruolo === 'Referente') {
-      location.href = 'referente.html';
+      location.href = 'corsi.html';
     } else {
       location.href = 'dipendente.html';
     }

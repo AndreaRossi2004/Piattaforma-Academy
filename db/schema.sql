@@ -1,13 +1,5 @@
--- =====================================================================
--- Academy aziendale: gestione di percorsi formativi interni
--- Schema del database, PostgreSQL 17
---
--- Esecuzione (da eseguire in un database dedicato, ad esempio "academy"):
---   psql -U utente_app -d academy -f db/schema.sql
---
--- ATTENZIONE: lo script elimina e ricrea le tabelle, quindi cancella
--- tutti i dati presenti. Serve a poter ripartire da zero durante lo sviluppo.
--- =====================================================================
+-- Schema del database (PostgreSQL 17).
+-- ATTENZIONE: elimina e ricrea le tabelle, quindi cancella tutti i dati.
 
 BEGIN;
 
@@ -16,10 +8,6 @@ DROP TABLE IF EXISTS corsi;
 DROP TABLE IF EXISTS categorie_corso;
 DROP TABLE IF EXISTS utenti;
 
--- ---------------------------------------------------------------------
--- Utenti
--- La password non viene mai salvata in chiaro: si salva solo l'hash bcrypt.
--- ---------------------------------------------------------------------
 CREATE TABLE utenti (
     utente_id      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nome           VARCHAR(50)  NOT NULL CHECK (btrim(nome) <> ''),
@@ -31,18 +19,11 @@ CREATE TABLE utenti (
     data_creazione TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
--- ---------------------------------------------------------------------
--- Categorie dei corsi (Sicurezza, Informatica, ...)
--- ---------------------------------------------------------------------
 CREATE TABLE categorie_corso (
     categoria_id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nome           VARCHAR(100) NOT NULL UNIQUE CHECK (btrim(nome) <> '')
 );
 
--- ---------------------------------------------------------------------
--- Catalogo dei corsi
--- Un corso non attivo resta nel catalogo ma non si può assegnare.
--- ---------------------------------------------------------------------
 CREATE TABLE corsi (
     corso_id       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     titolo         VARCHAR(150) NOT NULL CHECK (btrim(titolo) <> ''),
@@ -53,13 +34,8 @@ CREATE TABLE corsi (
     attivo         BOOLEAN      NOT NULL DEFAULT true
 );
 
--- ---------------------------------------------------------------------
--- Assegnazioni dei corsi ai dipendenti
--- Lo stato "Scaduto" non si salva: un'assegnazione "Assegnato" con la
--- data di scadenza passata viene mostrata come "Scaduto" dall'API.
--- Il corso non si può eliminare finché ha assegnazioni (REFERENCES senza
--- ON DELETE): va prima disattivato o vanno eliminate le assegnazioni.
--- ---------------------------------------------------------------------
+-- "Scaduto" non si salva: lo calcola l'API dalle assegnazioni "Assegnato" con la scadenza passata.
+-- corso_id senza ON DELETE: un corso con assegnazioni non si può eliminare.
 CREATE TABLE assegnazioni_corso (
     assegnazione_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     corso_id           INTEGER     NOT NULL REFERENCES corsi (corso_id),
@@ -72,9 +48,7 @@ CREATE TABLE assegnazioni_corso (
 
     CONSTRAINT assegnazioni_scadenza_ck CHECK (data_scadenza >= data_assegnazione),
 
-    -- Un corso completato ha sempre la data di completamento, gli altri no.
-    -- Il completamento sta tra l'assegnazione e la scadenza: dopo la
-    -- scadenza il corso non si può più completare.
+    -- Solo un corso completato ha la data di completamento, compresa tra assegnazione e scadenza.
     CONSTRAINT assegnazioni_completamento_ck CHECK (
         (stato = 'Completato'
             AND data_completamento IS NOT NULL

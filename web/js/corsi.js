@@ -70,9 +70,8 @@ function leggiFiltri() {
 }
 
 async function caricaCorsi() {
-  elenco.replaceChildren();
-
   const risposta = await chiamaApi('GET', `/api/corsi?${leggiFiltri()}`);
+  elenco.replaceChildren();
   if (!risposta.ok) {
     mostraErrore(risposta);
     return;

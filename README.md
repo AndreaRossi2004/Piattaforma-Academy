@@ -24,7 +24,11 @@ Piattaforma-Academy/
     ├── index.html         login
     ├── registrazione.html registrazione (crea sempre un Dipendente)
     ├── dipendente.html    area dipendente: riepilogo, filtri, elenco corsi, completamento
-    └── referente.html     area referente: catalogo corsi (crea, modifica, disattiva, elimina, filtri)
+    ├── corsi.html         area referente: catalogo corsi (crea, modifica, disattiva, elimina, filtri)
+    ├── assegnazioni.html  area referente: assegnazioni (assegna a uno o più dipendenti, modifica, annulla, elimina, filtri)
+    ├── statistiche.html   area referente: riepilogo per mese e categoria
+    ├── css/style.css
+    └── js/                uno script per pagina, più comune.js con le funzioni condivise
 ```
 
 ## Avvio
@@ -76,13 +80,26 @@ Tutte richiedono il token (`Authorization: Bearer ...`), tranne registrazione e 
 | `DELETE /api/corsi/:id` | referenti | 409 se ha assegnazioni |
 | `GET /api/assegnazioni-corsi?stato=&categoriaId=&corsoId=&dipendenteId=&scadenzaEntro=` | autenticati | il dipendente vede solo le proprie (il filtro `dipendenteId` vale solo per i referenti) |
 | `GET /api/assegnazioni-corsi/:id` | autenticati | 404 se è di un altro dipendente |
-| `POST /api/assegnazioni-corsi` | referenti | `{ corsoId, dipendenteId, dataAssegnazione, dataScadenza }`; 409 se il corso non è attivo |
-| `PUT /api/assegnazioni-corsi/:id` | referenti | come sopra più `stato` e `dataCompletamento` |
+| `POST /api/assegnazioni-corsi` | referenti | `{ corsoId, dipendentiId: [..], dataAssegnazione, dataScadenza }`: crea un'assegnazione per ogni dipendente, tutte o nessuna; 409 se il corso non è attivo |
+| `PUT /api/assegnazioni-corsi/:id` | referenti | `{ corsoId, dipendenteId, dataAssegnazione, dataScadenza, stato, dataCompletamento }` |
 | `PUT /api/assegnazioni-corsi/:id/completa` | dipendenti | solo le proprie, solo se `Assegnato` e non scadute |
 | `PUT /api/assegnazioni-corsi/:id/annulla` | referenti | solo se `Assegnato` (anche scaduta) |
 | `DELETE /api/assegnazioni-corsi/:id` | referenti | |
+| `GET /api/statistiche/academy?mese=&categoriaId=&dipendenteId=` | referenti | assegnati, completati e percentuale per mese e categoria; `mese` nel formato `AAAA-MM` |
 
 Per provarle: [`api/http/academy.http`](api/http/academy.http) con l'estensione **REST Client** di VS Code.
+
+### Statistiche
+
+Il mese è quello della data di assegnazione. Le assegnazioni annullate non vengono contate, perché non sono corsi da fare: le scadute invece sì, come non completate. La percentuale è `completati / assegnati × 100`, arrotondata a due decimali.
+
+Esempio di risposta:
+
+```json
+[
+  { "mese": "2026-07", "categoria": "Sicurezza", "numeroAssegnazioni": 8, "numeroCompletamenti": 7, "percentualeCompletamento": 87.5 }
+]
+```
 
 ## Dati di test
 
@@ -92,10 +109,10 @@ Azienda fittizia **Meccanica Nord**: una referente e otto dipendenti, 13 corsi, 
 
 - [x] Docker, schema, seed e account di prova
 - [x] Registrazione, login, profilo, elenco dipendenti
-- [x] API categorie, corsi (CRUD, disattivazione, filtri) e assegnazioni (CRUD, completa, annulla, filtri)
+- [x] API categorie, corsi (CRUD, disattivazione, filtri), assegnazioni (CRUD, completa, annulla, filtri) e statistiche
 - [x] File `.http` per il test dell'API
 - [x] Frontend: login, registrazione, area dipendente
 - [x] Frontend referente: catalogo corsi con filtri per categoria e stato, creazione, modifica, disattivazione ed eliminazione
-- [ ] Frontend referente: assegnazioni (elenco con filtri, assegnazione, modifica, annullamento, eliminazione)
-- [ ] Statistiche per mese e categoria (API e pagina)
-- [ ] Deployment
+- [x] Frontend referente: assegnazioni (elenco con filtri, assegnazione, modifica, annullamento, eliminazione)
+- [x] Frontend referente: statistiche per mese e categoria con filtri per mese, categoria e dipendente
+- [ ] Deployment (facoltativo)

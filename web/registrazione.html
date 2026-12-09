@@ -12,29 +12,37 @@
   <script src="js/registrazione.js" defer></script>
 </head>
 <body class="accesso">
-  <main>
-    <h1>Crea un account</h1>
-    <p class="sottotitolo">Bastano pochi dati per accedere ai tuoi corsi</p>
+  <div class="riquadro">
+    <aside class="marchio">
+      <p class="logo">Sign up</p>
+      <p class="motto">I corsi della tua azienda, <em>in un posto solo</em></p>
+      <p class="piede">Percorsi formativi interni</p>
+    </aside>
 
-    <form id="form-registrazione" method="post">
-      <label for="nome">Nome</label>
-      <input type="text" id="nome" name="nome" autocomplete="given-name" maxlength="50" required>
+    <main>
+      <h1>Crea un account</h1>
+      <p class="sottotitolo">Bastano pochi dati per accedere ai tuoi corsi</p>
 
-      <label for="cognome">Cognome</label>
-      <input type="text" id="cognome" name="cognome" autocomplete="family-name" maxlength="50" required>
+      <form id="form-registrazione" method="post">
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" name="nome" autocomplete="given-name" maxlength="50" required>
 
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" autocomplete="username" maxlength="100" required>
+        <label for="cognome">Cognome</label>
+        <input type="text" id="cognome" name="cognome" autocomplete="family-name" maxlength="50" required>
 
-      <label for="password">Password (almeno 8 caratteri)</label>
-      <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="username" maxlength="100" required>
 
-      <button type="submit">Registrati</button>
-    </form>
+        <label for="password">Password (almeno 8 caratteri)</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
 
-    <p id="messaggio" role="status"></p>
+        <button type="submit">Registrati</button>
+      </form>
 
-    <p class="cambia-pagina">Hai già un account? <a href="index.html">Accedi</a></p>
-  </main>
+      <p id="messaggio" role="status"></p>
+
+      <p class="cambia-pagina">Hai già un account? <a href="index.html">Accedi</a></p>
+    </main>
+  </div>
 </body>
 </html>
